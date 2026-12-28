@@ -1,0 +1,369 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="FoodBridge lists surplus food in Vijayawada, Guntur and Amaravati so NGOs can collect it before it spoils.">
+<title>FoodBridge | Surplus food, collected in time</title>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1ef;--paper:#fff;--ink:#15231d;--soft:#55655d;--leaf:#1f5c3a;--turmeric:#f2b705;--chilli:#b3261e}
+body.dark{--bg:#121a16;--paper:#1b2620;--ink:#eaf0ec;--soft:#a4b3aa;--chilli:#ff8a80}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:17px/1.55 "Anek Latin",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{width:min(1080px,92%);margin:auto}
+header{background:var(--leaf);color:#fff}
+nav{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;padding:14px 0}
+nav strong{font:800 26px "Anek Latin",sans-serif;font-stretch:80%;margin-right:auto}
+nav a{color:#fff}
+.intro{padding:36px 0 46px;max-width:none}
+h1{font-size:clamp(40px,7vw,76px);line-height:.98;font-stretch:78%;font-weight:800;max-width:14ch}
+.intro p{max-width:52ch;margin:18px 0 22px}
+h2{font-size:32px;font-stretch:82%;line-height:1.1;margin-bottom:6px}
+section{padding-top:52px}
+.hint{color:var(--soft);margin-bottom:18px}
+button,.btn{font:700 16px "Anek Latin",sans-serif;border:2px solid var(--ink);background:transparent;color:var(--ink);padding:9px 18px;border-radius:3px;cursor:pointer;text-decoration:none;display:inline-block}
+.main{background:var(--turmeric);border-color:var(--turmeric);color:#15231d}
+header button{border-color:#fff;color:#fff;padding:3px 10px}
+:focus-visible{outline:3px solid var(--turmeric);outline-offset:2px}
+input,select,textarea{font:inherit;width:100%;padding:10px;background:var(--paper);color:var(--ink);border:1px solid var(--soft);border-radius:3px}
+.filters{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-bottom:12px}
+.row{display:grid;grid-template-columns:120px 1fr auto;gap:20px;align-items:center;background:var(--paper);padding:18px 20px;border-bottom:2px dashed var(--bg)}
+.time{font-size:30px;font-weight:800;font-stretch:75%;line-height:1}
+.time small{display:block;font-size:14px;font-weight:400;font-stretch:100%;color:var(--soft)}
+.urgent .time{color:var(--chilli)}
+.row h3{font-size:21px;line-height:1.2}
+.row p{color:var(--soft);font-size:15px}
+.empty{background:var(--paper);padding:26px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label{font-weight:700;font-size:15px}
+.full{grid-column:1/-1}
+.needs{list-style:none;border-top:2px solid var(--ink)}
+.needs li{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-bottom:1px solid var(--soft)}
+footer{margin-top:64px;padding:28px 0;border-top:6px solid var(--leaf);font-size:15px;color:var(--soft)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:3px;width:max-content;max-width:90%}
+#toast:empty{display:none}
+@media(max-width:650px){.row{grid-template-columns:1fr;gap:8px}.filters,form{grid-template-columns:1fr}}
+[data-page]{display:none}[data-page].on{display:block}
+nav a{text-decoration:none;padding:4px 0;border-bottom:3px solid transparent}
+nav a[aria-current]{border-color:var(--turmeric)}
+main{min-height:60vh}
+.hero{display:grid;grid-template-columns:1fr 1.15fr;gap:32px;align-items:center;padding-top:40px}
+.map{background:var(--leaf);border-radius:220px 220px 6px 6px;padding:40px 12px 12px;color:#fff;text-align:center}
+.map svg{width:100%;height:auto}
+.map text{fill:#fff;font:700 21px "Anek Latin",sans-serif;text-anchor:middle}
+.town{cursor:pointer}
+.town circle.dot{fill:var(--turmeric);stroke:#fff;stroke-width:4}
+.town text.n{fill:#15231d;font-size:24px}
+.town.sel circle.dot{fill:#fff}
+.ring{fill:none;stroke:#ff8a70;stroke-width:4;animation:ping 1.8s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes ping{from{transform:scale(1);opacity:1}to{transform:scale(2);opacity:0}}
+@media(prefers-reduced-motion:reduce){.ring{animation:none}}
+.bar{height:6px;background:var(--bg);margin-top:8px}.bar i{display:block;height:100%;background:var(--leaf)}.urgent .bar i{background:var(--chilli)}
+.band{margin-top:56px;padding:40px 28px;background:var(--turmeric);color:#15231d}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;list-style-position:inside;margin-top:18px}
+.steps li{border-top:4px solid #15231d;padding-top:10px;font-weight:800;font-size:22px}
+.steps p{font-size:16px;font-weight:400}
+@media(max-width:750px){.hero,.steps{grid-template-columns:1fr}}
+header{position:sticky;top:0;z-index:5}
+.hero{min-height:82vh}
+.wide{margin:72px calc(50% - 50vw) 0;padding:64px max(4vw,calc(50vw - 540px))}
+.dk{background:#15231d;color:#fff}.gr{background:var(--leaf);color:#fff}
+.wide h2{font-size:clamp(34px,5vw,54px);max-width:18ch;margin-bottom:24px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.two h3{font-size:28px;margin-bottom:8px}.two ul{padding-left:20px;margin:12px 0 22px}
+.wide .btn{color:inherit;border-color:currentColor}.wide .btn.main{color:#15231d;border-color:var(--turmeric)}
+.types{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.types div{background:var(--paper);padding:100px 14px 16px;border-top:10px solid var(--leaf);font-weight:800;font-size:22px;line-height:1.15}
+.types div:nth-child(even){border-color:var(--turmeric)}
+.types span{display:block;font-size:15px;font-weight:400;color:var(--soft);margin-top:6px}
+details{border-bottom:1px solid var(--soft);padding:16px 0}summary{font-weight:700;font-size:20px;cursor:pointer}details p{margin-top:8px;max-width:65ch}
+footer{margin-top:0;background:#15231d;color:#c9d6ce}
+body{overflow-x:hidden}
+@media(max-width:750px){.two{grid-template-columns:1fr}.types{grid-template-columns:1fr 1fr}.types div{padding-top:40px}.hero{min-height:0}header{position:static}}
+</style>
+</head>
+<body>
+<header>
+  <nav class="wrap">
+    <strong>FoodBridge</strong>
+    <a href="#home">Home</a>
+    <a href="#pickups">Pickups</a>
+    <a href="#donate">Donate</a>
+    <a href="#partners">Who needs food</a>
+    <button id="theme" type="button">Dark mode</button>
+  </nav>
+</header>
+
+<main class="wrap">
+  <div data-page="home">
+    <div class="hero">
+      <div class="intro">
+        <h1>Cooked today. Eaten today.</h1>
+        <p>Extra food from hotels, function halls and homes, claimed by shelters and NGOs before it spoils.</p>
+        <a class="btn main" href="#donate">List your extra food</a>
+        <a class="btn" href="#pickups">See all pickups</a>
+      </div>
+      <div class="map">
+        <svg id="map" viewBox="0 0 600 420" aria-label="Map of food waiting in three towns"></svg>
+        <p>Tap a town. A pulsing ring means food there has under 3 hours left.</p>
+      </div>
+    </div>
+    <section><h2 id="townName"></h2><div id="townList"></div></section>
+    <div class="wide" style="background:var(--turmeric);color:#15231d">
+      <h2>From extra to eaten</h2>
+      <ol class="steps">
+        <li>List it<p>Say what it is, where it is and how long it stays safe.</p></li>
+        <li>Claim it<p>An NGO claims the listing and calls the donor.</p></li>
+        <li>Collect it<p>Pick it up, serve it and mark it collected.</p></li>
+      </ol>
+    </div>
+    <div class="wide dk">
+      <h2>Built for both ends of the handover</h2>
+      <div class="two">
+        <div>
+          <h3>If you have extra food</h3>
+          <p>For restaurants, caterers, function halls, hostels and homes.</p>
+          <ul><li>List it with a simple form</li><li>Set how long it stays safe</li><li>Your number shows once food is claimed</li></ul>
+          <a class="btn main" href="#donate">Donate food</a>
+        </div>
+        <div>
+          <h3>If you feed people</h3>
+          <p>For NGOs, shelters, care homes and volunteer groups.</p>
+          <ul><li>See the most urgent food first</li><li>Filter by food type or area</li><li>Claim it, call and collect</li></ul>
+          <a class="btn" href="#pickups">Find food</a>
+        </div>
+      </div>
+    </div>
+    <section>
+      <h2>What you can share</h2>
+      <p class="hint">If you would serve it to your own family, you can list it.</p>
+      <div class="types">
+        <div>Cooked food<span>Rice, curries, tiffins</span></div>
+        <div>Fruits<span>Ripe but not spoiled</span></div>
+        <div>Vegetables<span>Surplus from markets and kitchens</span></div>
+        <div>Bakery<span>Bread, buns, biscuits</span></div>
+        <div>Dairy<span>Kept chilled until pickup</span></div>
+      </div>
+    </section>
+    <div class="wide gr">
+      <h2>Safe food first, always</h2>
+      <div class="two">
+        <p>Donors: keep food covered, keep it apart from plate leftovers, and mention ingredients that can cause allergies, such as nuts or milk.</p>
+        <p>Collectors: check smell and appearance, carry clean containers, and serve quickly. If in doubt, do not serve it.</p>
+      </div>
+    </div>
+    <section>
+      <h2>Common questions</h2>
+      <details><summary>Does it cost anything?</summary><p>No. This academic project has no payments of any kind.</p></details>
+      <details><summary>Who collects the food?</summary><p>The NGO or volunteer who claims it arranges pickup with the donor.</p></details>
+      <details><summary>What happens when the time runs out?</summary><p>The listing leaves the board and can no longer be claimed.</p></details>
+      <details><summary>Are these real listings?</summary><p>The ones marked as examples are not. This demo saves data only in your browser.</p></details>
+    </section>
+    <div class="wide" style="background:var(--turmeric);color:#15231d;text-align:center">
+      <h2 style="margin-inline:auto">Got food left after the function?</h2>
+      <a class="btn" href="#donate">List it now</a>
+    </div>
+  </div>
+  <section data-page="pickups">
+    <h2>Waiting for pickup</h2>
+    <p class="hint">The food with the least time left is at the top.</p>
+    <div class="filters">
+      <input id="search" type="search" placeholder="Search food, donor or area" aria-label="Search">
+      <select id="filter" aria-label="Food type"><option value="">All food types</option></select>
+    </div>
+    <div id="board"></div>
+  </section>
+
+  <section data-page="pickups">
+    <h2>Claimed food</h2>
+    <p class="hint" id="total"></p>
+    <div id="claims"></div>
+  </section>
+
+  <section data-page="donate">
+    <h2>List your extra food</h2>
+    <p class="hint">Only list food that is fresh, covered and safe to eat.</p>
+    <form id="form">
+      <label>Your name or business<input name="donor" required pattern=".*\S.*"></label>
+      <label>Food<input name="food" required pattern=".*\S.*" placeholder="Vegetable biryani"></label>
+      <label>Food type<select name="category" id="category" required><option value="">Choose one</option></select></label>
+      <label>Town<select name="town" required><option>Vijayawada</option><option>Guntur</option><option>Amaravati</option></select></label>
+      <label>Pickup address<input name="location" required pattern=".*\S.*"></label>
+      <label>Weight in kg<input name="kg" type="number" min="0.1" step="0.1" required></label>
+      <label>Meals it can serve<input name="meals" type="number" min="1" step="1" required></label>
+      <label>Safe to eat until<input name="expiry" type="datetime-local" required></label>
+      <label>Phone number<input name="phone" type="tel" pattern="[0-9+ \-]{8,15}" required></label>
+      <label class="full">Packing and ingredients (optional)<textarea name="notes" rows="2"></textarea></label>
+      <div class="full"><button class="main">List this food</button></div>
+    </form>
+  </section>
+
+  <section data-page="partners">
+    <h2>Who needs food</h2>
+    <p class="hint">Sample requests for this project demo.</p>
+    <ul class="needs">
+      <li><span>Community NGO, Amaravati</span><b>100 meals</b></li>
+      <li><span>Community Shelter, Vijayawada</span><b>50 meals</b></li>
+      <li><span>Local Care Centre, Guntur</span><b>30 meals</b></li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>FoodBridge, a food waste management and donation matching platform. Academic project, 2026.</p>
+    <p>Developed by Pulkit Dhanuka, Shivansh Singh Chandel and Prathmesh Tripathi.</p>
+    <p>Demo version: listings are saved only in this browser.</p>
+  </div>
+</footer>
+<div id="toast" role="status"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const esc = v => String(v).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+const inHours = h => Date.now() + h * 36e5;
+
+let items = read("fb-items") || [
+  {id:1, sample:true, food:"Vegetable biryani", donor:"Example function hall", category:"Cooked food", location:"Benz Circle, Vijayawada", kg:12, meals:40, expiry:inHours(2.5), phone:"Example only"},
+  {id:2, sample:true, food:"Bread and buns", donor:"Example bakery", category:"Bakery", location:"Brodipet, Guntur", kg:4, meals:20, expiry:inHours(20), phone:"Example only"}
+];
+
+["Cooked food","Fruits","Vegetables","Bakery","Dairy"].forEach(c => {
+  $("filter").add(new Option(c));
+  $("category").add(new Option(c));
+});
+
+let timer;
+function say(text) {
+  $("toast").textContent = text;
+  clearTimeout(timer);
+  timer = setTimeout(() => $("toast").textContent = "", 3000);
+}
+
+function row(x, claimed) {
+  const mins = Math.max(0, Math.floor((x.expiry - Date.now()) / 60000));
+  const left = mins >= 1440 ? Math.floor(mins / 1440) + " d" : mins >= 60 ? Math.floor(mins / 60) + " h " + mins % 60 + " m" : mins + " min";
+  const time = claimed
+    ? `<div class="time">${x.collected ? "Collected" : "Claimed"}</div>`
+    : `<div class="time">${left}<small>left to collect</small></div>`;
+  const action = !claimed
+    ? `<button data-claim="${x.id}">Claim this food</button>`
+    : x.collected ? "" : `<button data-done="${x.id}">Mark as collected</button>`;
+  const bar = claimed ? "" : `<div class="bar" title="Time left, out of 24 hours"><i style="width:${Math.min(100, mins / 14.4)}%"></i></div>`;
+  return `<article class="row ${!claimed && mins < 180 ? "urgent" : ""}">
+    <div>${time}${bar}</div>
+    <div>
+      <h3>${esc(x.food)}, ${x.meals} meals${x.sample ? " (example)" : ""}</h3>
+      <p>${esc(x.donor)}, ${esc(x.location)}. ${x.kg} kg of ${esc(x.category.toLowerCase())}.</p>
+      ${x.notes ? `<p>${esc(x.notes)}</p>` : ""}
+      ${claimed ? `<p>Call the donor: <b>${esc(x.phone)}</b></p>` : ""}
+    </div>
+    <div>${action}</div>
+  </article>`;
+}
+
+const towns = {Amaravati: [140, 110], Vijayawada: [440, 140], Guntur: [260, 310]};
+const townOf = x => x.town || Object.keys(towns).find(t => x.location.includes(t));
+let town = "Vijayawada";
+
+function renderMap() {
+  const open = items.filter(x => !x.claimed && x.expiry > Date.now()).sort((a, b) => a.expiry - b.expiry);
+  $("map").innerHTML = `<path d="M0 60C90 70 120 175 230 165S360 100 450 190S560 250 600 240" fill="none" stroke="#7fc4d9" stroke-width="22" opacity=".8"/>
+    <text x="330" y="112">Krishna river</text>
+    <path d="M140 110L440 140L260 310Z" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 9"/>` +
+    Object.entries(towns).map(([name, [x, y]]) => {
+      const here = open.filter(i => townOf(i) === name);
+      const urgent = here.some(i => i.expiry - Date.now() < 108e5);
+      return `<g class="town ${name === town ? "sel" : ""}" data-town="${name}" tabindex="0" role="button" aria-label="${name}, ${here.length} listings">
+        ${urgent ? `<circle class="ring" cx="${x}" cy="${y}" r="32"/>` : ""}
+        <circle class="dot" cx="${x}" cy="${y}" r="32"/>
+        <text class="n" x="${x}" y="${y + 8}">${here.length}</text>
+        <text x="${x}" y="${y + 62}">${name}</text></g>`;
+    }).join("") + `<text x="520" y="405" style="font-size:14px">Not to scale</text>`;
+  $("townName").textContent = "Waiting in " + town;
+  $("townList").innerHTML = open.filter(i => townOf(i) === town).map(i => row(i)).join("") ||
+    `<p class="empty">No food waiting in ${town} right now.</p>`;
+}
+
+function pick(e) {
+  const g = e.target.closest("[data-town]");
+  if (!g || (e.type === "keydown" && !["Enter", " "].includes(e.key))) return;
+  e.preventDefault();
+  town = g.dataset.town;
+  renderMap();
+  if (e.type === "keydown") $("map").querySelector(`[data-town="${town}"]`).focus();
+}
+$("map").onclick = $("map").onkeydown = pick;
+
+function route() {
+  let page = location.hash.slice(1);
+  if (!["pickups", "donate", "partners"].includes(page)) page = "home";
+  document.querySelectorAll("[data-page]").forEach(el => el.classList.toggle("on", el.dataset.page === page));
+  document.querySelectorAll("nav a").forEach(a => a.hash === "#" + page ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  scrollTo(0, 0);
+}
+addEventListener("hashchange", route);
+route();
+
+function render() {
+  renderMap();
+  const q = $("search").value.toLowerCase(), type = $("filter").value;
+  const open = items
+    .filter(x => !x.claimed && x.expiry > Date.now())
+    .filter(x => (!type || x.category === type) && `${x.food} ${x.donor} ${x.location}`.toLowerCase().includes(q))
+    .sort((a, b) => a.expiry - b.expiry);
+  $("board").innerHTML = open.map(x => row(x)).join("") ||
+    `<p class="empty">Nothing is waiting here. Change the search, or <a href="#donate" style="color:inherit">list some food</a>.</p>`;
+
+  const claims = items.filter(x => x.claimed);
+  $("claims").innerHTML = claims.map(x => row(x, true)).join("") ||
+    `<p class="empty">No food claimed yet. Claim a listing to see the donor's phone number.</p>`;
+  const meals = claims.filter(x => x.collected && !x.sample).reduce((s, x) => s + x.meals, 0);
+  $("total").textContent = `Meals collected so far: ${meals}`;
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-claim],[data-done]");
+  if (!b) return;
+  const x = items.find(i => i.id == (b.dataset.claim || b.dataset.done));
+  if (b.dataset.done) x.collected = true;
+  else if (x.expiry > Date.now()) x.claimed = true;
+  write("fb-items", items);
+  render();
+  say(b.dataset.done ? "Marked as collected" : x.claimed ? "Claimed. The phone number is under Claimed food." : "This food has expired.");
+});
+
+$("form").addEventListener("submit", e => {
+  e.preventDefault();
+  const d = Object.fromEntries(new FormData(e.target));
+  d.expiry = new Date(d.expiry).getTime();
+  if (d.expiry <= Date.now()) return say("Choose a time later than now.");
+  items.push({...d, id: Date.now(), kg: +d.kg, meals: +d.meals});
+  write("fb-items", items);
+  e.target.reset();
+  $("search").value = $("filter").value = "";
+  render();
+  say("Food listed");
+  location.hash = "pickups";
+});
+
+function theme(dark) {
+  document.body.classList.toggle("dark", dark);
+  $("theme").textContent = dark ? "Light mode" : "Dark mode";
+}
+$("theme").onclick = () => {
+  const dark = !document.body.classList.contains("dark");
+  theme(dark);
+  write("fb-dark", dark);
+};
+theme(!!read("fb-dark"));
+$("search").oninput = $("filter").onchange = render;
+setInterval(render, 60000);
+render();
+</script>
+</body>
+</html>
